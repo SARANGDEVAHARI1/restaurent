@@ -1,5 +1,6 @@
 
 import os
+import re
 from django.http import HttpResponse
 from django.shortcuts import render,redirect
 from .models import *
@@ -288,6 +289,68 @@ def logoutfn(request):
     auth.logout(request)
     return redirect('/login/')
 
+def smart_menu_reply(question, foods):
+    q = question.lower().strip()
+    food_list = list(foods)
+    if not food_list:
+        return "Our menu is currently being updated. Please check back shortly!"
+
+    if q in ['hi', 'hello', 'hey', 'hii', 'good morning', 'good evening']:
+        names = ", ".join(f"{f.name} (₹{f.price})" for f in food_list)
+        return f"Hello! Welcome to Backers & Co. Today on our menu we have: {names}. How can I help you choose?"
+
+    matched_dishes = [f for f in food_list if f.name.lower() in q]
+    if matched_dishes:
+        lines = [
+            f"• {f.name} ({f.category}) — ₹{f.price}{': ' + f.description if f.description else ''}"
+            for f in matched_dishes
+        ]
+        return "Here are the details from our menu:\n" + "\n".join(lines)
+
+    num_match = re.search(r'(\d+)', q)
+    if num_match and any(w in q for w in ['under', 'below', 'less', 'within', 'budget']):
+        limit = float(num_match.group(1))
+        under_items = [f for f in food_list if float(f.price) <= limit]
+        if under_items:
+            lines = [f"• {f.name} ({f.category}) — ₹{f.price}" for f in under_items]
+            return f"Here are our dishes under ₹{int(limit)}:\n" + "\n".join(lines)
+        return f"Sorry, we don't have any dishes under ₹{int(limit)} right now."
+
+    if any(w in q for w in ['cheap', 'lowest', 'least', 'affordable']):
+        cheapest = min(food_list, key=lambda f: f.price)
+        return f"Our most affordable item is {cheapest.name} ({cheapest.category}) for just ₹{cheapest.price}."
+
+    if any(w in q for w in ['expensive', 'highest', 'premium', 'costly']):
+        priciest = max(food_list, key=lambda f: f.price)
+        return f"Our signature dish is {priciest.name} ({priciest.category}) at ₹{priciest.price}."
+
+    for f in food_list:
+        cat = f.category.lower()
+        if cat in q or (cat.endswith('s') and cat[:-1] in q):
+            cat_items = [x for x in food_list if x.category.lower() == cat]
+            lines = [f"• {x.name} — ₹{x.price}" for x in cat_items]
+            return f"In {f.category}, we serve:\n" + "\n".join(lines)
+
+    if any(w in q for w in ['drink', 'beverage', 'juice', 'soda', 'thirsty', 'cool']):
+        drinks = [f for f in food_list if any(k in f.category.lower() or k in f.name.lower() for k in ['drink', 'beverage', 'soda', 'lime', 'juice'])]
+        if drinks:
+            return "For drinks, we recommend:\n" + "\n".join(f"• {f.name} — ₹{f.price}" for f in drinks)
+
+    if any(w in q for w in ['best', 'recommend', 'suggest', 'popular', 'special', 'famous', 'good', 'eat', 'hungry']):
+        top_items = sorted(food_list, key=lambda f: f.price, reverse=True)
+        lines = [
+            f"• {f.name} ({f.category}) — ₹{f.price}{': ' + f.description if f.description else ''}"
+            for f in top_items
+        ]
+        return "Our chef's top recommendations at Backers & Co. are:\n" + "\n".join(lines)
+
+    lines = [
+        f"• {f.name} ({f.category}) — ₹{f.price}{': ' + f.description if f.description else ''}"
+        for f in food_list
+    ]
+    return "Here is what we currently have on the Backers & Co. menu:\n" + "\n".join(lines)
+
+
 @login_required(login_url='/login/')
 def chatfn(request):
     if request.method == 'POST':
@@ -312,6 +375,8 @@ def chatfn(request):
 
         api_key = os.environ.get('HF_API_KEY', '')
         try:
+            if not api_key:
+                raise ValueError("HF_API_KEY not set")
             client = InferenceClient(api_key=api_key)
             r = client.chat_completion(
                 model='meta-llama/Llama-3.2-1B-Instruct:featherless-ai',
@@ -323,8 +388,8 @@ def chatfn(request):
                 stream=False,
             )
             y = r.choices[0].message.content
-        except Exception as e:
-            y = f"Sorry, I couldn't process your question right now ({e})."
+        except Exception:
+            y = smart_menu_reply(a, foods)
 
         return render(request, 'chatpage.html', {'q': a, 'x': y})
     return render(request, 'chatpage.html')
