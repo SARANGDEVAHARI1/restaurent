@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Food | Backers & Co.</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/css/bootstrap.min.css"
+        integrity="sha384-TX8t27EcRE3e/ihU7zmQxVncDAy5uIKz4rEkgIXeMed4M0jlfIDPvg6uqKI2xXr2" crossorigin="anonymous">
+
+    <style>
+        :root {
+            --brown: #3e2418;
+            --brown-light: #5c3826;
+            --accent: #c8873a;
+            --bg: #f7f3ee;
+            --text: #2d2a26;
+            --muted: #8a8178;
+            --border: #ece5dc;
+        }
+
+        body {
+            background-color: var(--bg);
+            font-family: Arial, sans-serif;
+            color: var(--text);
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--brown), var(--brown-light));
+            padding: 16px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .brand {
+            color: white;
+            font-size: 22px;
+            font-weight: 700;
+            margin: 0;
+            white-space: nowrap;
+        }
+
+        .brand span {
+            color: var(--accent);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px 24px;
+        }
+
+        .nav-links a {
+            color: #f1e6da;
+            font-size: 14px;
+            font-weight: 500;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: color 0.2s;
+        }
+
+        @media (max-width: 600px) {
+            .header {
+                padding: 12px 16px;
+            }
+
+            .brand {
+                font-size: 19px;
+            }
+
+            .nav-links {
+                gap: 8px 14px;
+            }
+
+            .nav-links a {
+                font-size: 13px;
+            }
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--accent);
+        }
+
+        .nav-links .logout-btn {
+            border: 1px solid var(--accent);
+            padding: 6px 16px;
+            border-radius: 20px;
+        }
+
+        .nav-links .logout-btn:hover {
+            background-color: var(--accent);
+            color: white;
+        }
+
+        .page {
+            max-width: 1150px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .page-title {
+            font-size: 26px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .page-sub {
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        .panel {
+            background: white;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 14px rgba(62, 36, 24, 0.05);
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+
+        .panel-head {
+            padding: 18px 24px;
+            border-bottom: 1px solid var(--border);
+            font-weight: 600;
+            font-size: 17px;
+        }
+
+        .panel-body {
+            padding: 24px;
+        }
+
+        .form-label {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        .field {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 14px;
+            margin-bottom: 16px;
+            height: auto;
+        }
+
+        .field:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(200, 135, 58, 0.15);
+        }
+
+        .btn-main {
+            background-color: var(--brown);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 11px;
+            width: 100%;
+            font-weight: 500;
+            transition: background 0.2s;
+        }
+
+        .btn-main:hover {
+            background-color: var(--accent);
+            color: white;
+        }
+
+        .btn-cancel {
+            display: block;
+            text-align: center;
+            margin-top: 10px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .alert-box {
+            background: #fdecea;
+            color: #b42318;
+            border-radius: 10px;
+            padding: 12px 16px;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .data-table {
+            width: 100%;
+            margin: 0;
+        }
+
+        .data-table th {
+            background-color: #faf6f1;
+            color: var(--muted);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            font-weight: 600;
+            padding: 14px 20px;
+            border: none;
+        }
+
+        .data-table td {
+            padding: 14px 20px;
+            border-top: 1px solid var(--border);
+            font-size: 14px;
+            vertical-align: middle;
+        }
+
+        .data-table tr:hover td {
+            background-color: #fdfbf8;
+        }
+
+        .food-img {
+            width: 56px;
+            height: 56px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+
+        .food-name {
+            font-weight: 600;
+        }
+
+        .food-desc {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .tag {
+            background: #f6ebdd;
+            color: var(--brown-light);
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .price {
+            font-weight: 600;
+            color: var(--brown);
+        }
+
+        .action {
+            font-size: 13px;
+            font-weight: 500;
+            padding: 5px 12px;
+            border-radius: 6px;
+            text-decoration: none;
+            margin-right: 4px;
+        }
+
+        .action-edit {
+            background: #f6ebdd;
+            color: var(--brown);
+        }
+
+        .action-delete {
+            background: #fdecea;
+            color: #b42318;
+        }
+
+        .action:hover {
+            text-decoration: none;
+            opacity: 0.8;
+        }
+
+        .empty {
+            text-align: center;
+            color: var(--muted);
+            padding: 30px !important;
+        }
+    </style>
+</head>
+
+<body>
+    <header class="header">
+        <h1 class="brand">Backers <span>&</span> Co.</h1>
+        <nav class="nav-links">
+            <a href="/admindash/">Dashboard</a>
+            <a href="/crudfood/" class="active">Food</a>
+            <a href="/crudtable/">Tables</a>
+            <a href="/kitchendash/">Kitchen</a>
+            <a href="/logout/" class="logout-btn">Logout</a>
+        </nav>
+    </header>
+
+    <main class="page">
+        <h2 class="page-title">Menu Management</h2>
+        <p class="page-sub">Add, update and remove dishes from your restaurant menu.</p>
+
+        {% if er %}
+        <div class="alert-box">{{ er }}</div>
+        {% endif %}
+
+        <div class="row">
+            <div class="col-lg-4">
+                <section class="panel">
+                    <div class="panel-head">{% if edit_food %}Edit Food Item{% else %}Add New Item{% endif %}</div>
+                    <div class="panel-body">
+                        <form method="post" enctype="multipart/form-data"
+                            action="{% if edit_food %}/editfood/{{ edit_food.id }}/{% else %}/crudfood/{% endif %}">
+                            {% csrf_token %}
+                            <label class="form-label">Food Name</label>
+                            <input type="text" name="name" class="form-control field" required
+                                value="{{ edit_food.name|default:'' }}" placeholder="e.g. Classic Burger">
+
+                            <label class="form-label">Category</label>
+                            <input type="text" name="category" class="form-control field" required
+                                value="{{ edit_food.category|default:'' }}" placeholder="e.g. Starters">
+
+                            <label class="form-label">Price (₹)</label>
+                            <input type="number" step="0.01" name="price" class="form-control field" required
+                                value="{{ edit_food.price|default:'' }}" placeholder="0.00">
+
+                            <label class="form-label">Description</label>
+                            <textarea name="description" class="form-control field" rows="3"
+                                placeholder="Short description">{{ edit_food.description|default:'' }}</textarea>
+
+                            <label class="form-label">Image</label>
+                            <input type="file" name="image" class="form-control field" accept="image/*"
+                                {% if not edit_food %}required{% endif %}>
+
+                            <button type="submit" class="btn-main">
+                                {% if edit_food %}Update Item{% else %}Add Item{% endif %}
+                            </button>
+                            {% if edit_food %}
+                            <a href="/crudfood/" class="btn-cancel">Cancel</a>
+                            {% endif %}
+                        </form>
+                    </div>
+                </section>
+            </div>
+
+            <div class="col-lg-8">
+                <section class="panel">
+                    <div class="panel-head">All Menu Items ({{ foods|length }})</div>
+                    <div class="table-responsive">
+                        <table class="table data-table">
+                            <tr>
+                                <th>Item</th>
+                                <th></th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Actions</th>
+                            </tr>
+                            {% for food in foods %}
+                            <tr>
+                                <td>
+                                    {% if food.image %}
+                                    <img src="{{ food.image.url }}" alt="{{ food.name }}" class="food-img">
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="food-name">{{ food.name }}</div>
+                                    <div class="food-desc">{{ food.description|truncatechars:50 }}</div>
+                                </td>
+                                <td><span class="tag">{{ food.category }}</span></td>
+                                <td class="price">₹{{ food.price }}</td>
+                                <td>
+                                    <a href="/editfood/{{ food.id }}/" class="action action-edit">Edit</a>
+                                    <a href="/deletefood/{{ food.id }}/" class="action action-delete">Delete</a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="empty">No food items added yet.</td>
+                            </tr>
+                            {% endfor %}
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+</body>
+
+</html>

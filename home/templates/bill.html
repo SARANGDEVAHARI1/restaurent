@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order #{{ order.id }} Bill | Backers & Co.</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/css/bootstrap.min.css"
+        integrity="sha384-TX8t27EcRE3e/ihU7zmQxVncDAy5uIKz4rEkgIXeMed4M0jlfIDPvg6uqKI2xXr2" crossorigin="anonymous">
+
+    <style>
+        :root {
+            --brown: #3e2418;
+            --brown-light: #5c3826;
+            --accent: #c8873a;
+            --bg: #f7f3ee;
+            --text: #2d2a26;
+            --muted: #8a8178;
+            --border: #ece5dc;
+        }
+
+        body {
+            background-color: var(--bg);
+            font-family: Arial, sans-serif;
+            color: var(--text);
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--brown), var(--brown-light));
+            padding: 16px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .brand {
+            color: white;
+            font-size: 22px;
+            font-weight: 700;
+            margin: 0;
+            white-space: nowrap;
+        }
+
+        .brand span {
+            color: var(--accent);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px 20px;
+        }
+
+        .nav-links a {
+            color: #f1e6da;
+            font-size: 14px;
+            font-weight: 500;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        @media (max-width: 600px) {
+            .header {
+                padding: 12px 16px;
+            }
+
+            .brand {
+                font-size: 19px;
+            }
+
+            .nav-links {
+                gap: 8px 14px;
+            }
+
+            .nav-links a {
+                font-size: 13px;
+            }
+        }
+
+        .nav-links a:hover {
+            color: var(--accent);
+        }
+
+        .bill-card {
+            background: white;
+            max-width: 560px;
+            margin: 40px auto;
+            padding: 36px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 16px rgba(62, 36, 24, 0.08);
+        }
+
+        .bill-head {
+            text-align: center;
+            border-bottom: 2px dashed var(--border);
+            padding-bottom: 18px;
+            margin-bottom: 20px;
+        }
+
+        .bill-title {
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--brown);
+            margin-bottom: 4px;
+        }
+
+        .bill-sub {
+            color: var(--muted);
+            font-size: 13px;
+            margin: 0;
+        }
+
+        .meta-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .meta-label {
+            color: var(--muted);
+        }
+
+        .meta-val {
+            font-weight: 600;
+        }
+
+        .bill-table {
+            width: 100%;
+            margin: 20px 0;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .bill-table th {
+            color: var(--muted);
+            font-size: 12px;
+            text-transform: uppercase;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .bill-table td {
+            padding: 10px 0;
+            font-size: 14px;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 10px;
+            margin-bottom: 24px;
+        }
+
+        .total-label {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .total-amount {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--brown);
+        }
+
+        .bill-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn-main {
+            background-color: var(--brown);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 18px;
+            font-weight: 600;
+            font-size: 14px;
+            flex: 1;
+            text-align: center;
+            text-decoration: none;
+        }
+
+        .btn-main:hover {
+            background-color: var(--accent);
+            color: white;
+            text-decoration: none;
+        }
+
+        .btn-outline {
+            border: 1px solid var(--border);
+            background: #faf6f1;
+            color: var(--brown);
+            border-radius: 8px;
+            padding: 10px 18px;
+            font-weight: 600;
+            font-size: 14px;
+            flex: 1;
+            text-align: center;
+            text-decoration: none;
+        }
+
+        .btn-outline:hover {
+            background: #f6ebdd;
+            color: var(--brown);
+            text-decoration: none;
+        }
+
+        @media print {
+            .header,
+            .bill-actions {
+                display: none;
+            }
+
+            body {
+                background: white;
+            }
+
+            .bill-card {
+                box-shadow: none;
+                border: none;
+                margin: 0 auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="header">
+        <h1 class="brand">Backers <span>&</span> Co.</h1>
+        <nav class="nav-links">
+            <a href="/admindash/">← Back to Dashboard</a>
+            <a href="/logout/">Logout</a>
+        </nav>
+    </header>
+
+    <div class="bill-card">
+        <div class="bill-head">
+            <div class="bill-title">Backers & Co.</div>
+            <p class="bill-sub">Tax Invoice / Order Receipt</p>
+        </div>
+
+        <div class="meta-row">
+            <span class="meta-label">Order Number</span>
+            <span class="meta-val">#{{ order.id }}</span>
+        </div>
+        <div class="meta-row">
+            <span class="meta-label">Customer</span>
+            <span class="meta-val">{{ order.user.first_name|default:order.user.username }}</span>
+        </div>
+        <div class="meta-row">
+            <span class="meta-label">Dining</span>
+            <span class="meta-val">{% if order.table %}Table {{ order.table.table_number }}{% else %}Takeaway{% endif %}</span>
+        </div>
+        <div class="meta-row">
+            <span class="meta-label">Date & Time</span>
+            <span class="meta-val">{{ order.created_at|date:"d M Y, H:i" }}</span>
+        </div>
+        <div class="meta-row">
+            <span class="meta-label">Order Status</span>
+            <span class="meta-val">{{ order.status }}</span>
+        </div>
+
+        <table class="bill-table">
+            <tr>
+                <th>Item</th>
+                <th class="text-center">Qty</th>
+                <th class="text-right">Price</th>
+                <th class="text-right">Subtotal</th>
+            </tr>
+            {% for item in bill_items %}
+            <tr>
+                <td>{{ item.name }}</td>
+                <td class="text-center">{{ item.quantity }}</td>
+                <td class="text-right">₹{{ item.price }}</td>
+                <td class="text-right">₹{{ item.subtotal }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+
+        <div class="total-row">
+            <span class="total-label">Grand Total</span>
+            <span class="total-amount">₹{{ grand_total }}</span>
+        </div>
+
+        <div class="bill-actions">
+            <a href="/admindash/" class="btn-outline">← Dashboard</a>
+            <button onclick="window.print()" class="btn-main">🖨️ Print Bill</button>
+        </div>
+    </div>
+</body>
+
+</html>

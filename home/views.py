@@ -1,0 +1,420 @@
+
+import os
+from django.http import HttpResponse
+from django.shortcuts import render,redirect
+from .models import *
+from django.contrib.auth.models import User,auth
+from django.contrib.auth.decorators import login_required
+from django.db.models import ProtectedError
+from django.utils import timezone
+from huggingface_hub import InferenceClient
+
+# Create your views here.
+@login_required(login_url='/login/')
+def adminfn(request):
+    if request.user.username != 'admin':
+        return redirect('/login/')
+    total_foods = Food.objects.count()
+    total_tables = Table.objects.count()
+    active_orders = Order.objects.exclude(status='Delivered').count()
+    today_str = str(timezone.localdate())
+    selected_date = request.GET.get('date') or today_str
+    recent_orders = Order.objects.filter(created_at__date=selected_date).order_by('-created_at')
+    daily_total = 0
+    for order in recent_orders:
+        order.total_amount = sum(item.price * item.quantity for item in order.items.all())
+        daily_total += order.total_amount
+    today_orders = Order.objects.filter(created_at__date=today_str)
+    today_revenue = sum(
+        item.price * item.quantity
+        for o in today_orders
+        for item in o.items.all()
+    )
+    context = {
+        'total_foods': total_foods,
+        'total_tables': total_tables,
+        'active_orders': active_orders,
+        'recent_orders': recent_orders,
+        'selected_date': selected_date,
+        'today_str': today_str,
+        'daily_total': daily_total,
+        'today_revenue': today_revenue,
+    }
+    return render(request, 'admindash.html', context)
+
+@login_required(login_url='/login/')
+def billfn(request, id):
+    if request.user.username != 'admin':
+        return redirect('/login/')
+    order = Order.objects.get(id=id)
+    bill_items = []
+    grand_total = 0
+    for item in order.items.all():
+        subtotal = item.price * item.quantity
+        grand_total += subtotal
+        bill_items.append({
+            'name': item.food.name,
+            'price': item.price,
+            'quantity': item.quantity,
+            'subtotal': subtotal,
+        })
+    return render(request, 'bill.html', {
+        'order': order,
+        'bill_items': bill_items,
+        'grand_total': grand_total,
+    })
+
+@login_required(login_url='/login/')
+def crudfoodfn(request):
+    if request.user.username != 'admin':
+        return redirect('/login/')
+    if request.method == 'POST':
+        name = request.POST['name']
+        description = request.POST.get('description', '')
+        price = request.POST['price']
+        category = request.POST['category']
+        image = request.FILES['image']
+        Food.objects.create(
+            name=name,
+            description=description,
+            price=price,
+            category=category,
+            image=image
+        )
+        return redirect('/crudfood/')
+    foods = Food.objects.all()
+    return render(request, 'crudfood.html', {'foods': foods})
+
+@login_required(login_url='/login/')
+def editfoodfn(request, id):
+    if request.user.username != 'admin':
+        return redirect('/login/')
+    food = Food.objects.get(id=id)
+    if request.method == 'POST':
+        food.name = request.POST['name']
+        food.description = request.POST.get('description', '')
+        food.price = request.POST['price']
+        food.category = request.POST['category']
+        if 'image' in request.FILES:
+            food.image = request.FILES['image']
+        food.save()
+        return redirect('/crudfood/')
+    foods = Food.objects.all()
+    return render(request, 'crudfood.html', {'foods': foods, 'edit_food': food})
+
+@login_required(login_url='/login/')
+def deletefoodfn(request, id):
+    if request.user.username != 'admin':
+        return redirect('/login/')
+    try:
+        Food.objects.filter(id=id).delete()
+    except ProtectedError:
+        foods = Food.objects.all()
+        return render(request, 'crudfood.html', {
+            'foods': foods,
+            'er': 'Cannot delete this food item because it is part of existing orders.'
+        })
+    return redirect('/crudfood/')
+
+@login_required(login_url='/login/')
+def crudtablefn(request):
+    if request.user.username != 'admin':
+        return redirect('/login/')
+    if request.method == 'POST':
+        table_number = request.POST['table_number']
+        capacity = request.POST['capacity']
+        is_available = 'is_available' in request.POST
+        if Table.objects.filter(table_number=table_number).exists():
+            tables = Table.objects.all().order_by('table_number')
+            return render(request, 'crudtable.html', {
+                'tables': tables,
+                'er': f'Table {table_number} already exists'
+            })
+        Table.objects.create(
+            table_number=table_number,
+            capacity=capacity,
+            is_available=is_available
+        )
+        return redirect('/crudtable/')
+    tables = Table.objects.all().order_by('table_number')
+    return render(request, 'crudtable.html', {'tables': tables})
+
+@login_required(login_url='/login/')
+def toggletablefn(request, id):
+    if request.user.username != 'admin':
+        return redirect('/login/')
+    table = Table.objects.get(id=id)
+    table.is_available = not table.is_available
+    table.save()
+    return redirect('/crudtable/')
+
+@login_required(login_url='/login/')
+def deletetablefn(request, id):
+    if request.user.username != 'admin':
+        return redirect('/login/')
+    try:
+        Table.objects.filter(id=id).delete()
+    except ProtectedError:
+        tables = Table.objects.all().order_by('table_number')
+        return render(request, 'crudtable.html', {
+            'tables': tables,
+            'er': 'Cannot delete this table because it has orders linked to it.'
+        })
+    return redirect('/crudtable/')
+
+@login_required(login_url='/login/')
+def menufn(request):
+    category_filter = request.GET.get('category', '')
+    if category_filter:
+        foods = Food.objects.filter(category=category_filter)
+    else:
+        foods = Food.objects.all()
+    categories = Food.objects.values_list('category', flat=True).distinct()
+    cart = request.session.get('cart', {})
+    cart_count = sum(cart.values())
+    my_orders = Order.objects.filter(user=request.user).order_by('-created_at')[:5]
+    return render(request, 'menu.html', {
+        'foods': foods,
+        'categories': categories,
+        'selected_category': category_filter,
+        'cart_count': cart_count,
+        'my_orders': my_orders,
+    })
+
+@login_required(login_url='/login/')
+def addtocartfn(request, id):
+    cart = request.session.get('cart', {})
+    food_id = str(id)
+    qty = int(request.POST.get('quantity', 1)) if request.method == 'POST' else 1
+    cart[food_id] = cart.get(food_id, 0) + qty
+    request.session['cart'] = cart
+    return redirect('/menu/')
+
+@login_required(login_url='/login/')
+def cartfn(request):
+    cart = request.session.get('cart', {})
+    cart_items = []
+    total = 0
+    for food_id, qty in cart.items():
+        food = Food.objects.filter(id=int(food_id)).first()
+        if food:
+            subtotal = food.price * qty
+            total += subtotal
+            cart_items.append({
+                'food': food,
+                'quantity': qty,
+                'subtotal': subtotal,
+            })
+    tables = Table.objects.filter(is_available=True).order_by('table_number')
+    return render(request, 'cartpage.html', {
+        'cart_items': cart_items,
+        'total': total,
+        'tables': tables,
+    })
+
+@login_required(login_url='/login/')
+def updatecartfn(request, id):
+    cart = request.session.get('cart', {})
+    food_id = str(id)
+    action = request.GET.get('action', '')
+    if food_id in cart:
+        if action == 'inc':
+            cart[food_id] += 1
+        elif action == 'dec':
+            cart[food_id] -= 1
+            if cart[food_id] <= 0:
+                del cart[food_id]
+        elif action == 'remove':
+            del cart[food_id]
+    request.session['cart'] = cart
+    return redirect('/cart/')
+
+@login_required(login_url='/login/')
+def placeorderfn(request):
+    if request.method == 'POST':
+        cart = request.session.get('cart', {})
+        if not cart:
+            return redirect('/cart/')
+        table_id = request.POST.get('table_id')
+        table = None
+        if table_id:
+            table = Table.objects.filter(id=table_id, is_available=True).first()
+            if table:
+                table.is_available = False
+                table.save()
+        order = Order.objects.create(user=request.user, table=table, status='Pending')
+        for food_id, qty in cart.items():
+            food = Food.objects.filter(id=int(food_id)).first()
+            if food:
+                OrderItem.objects.create(
+                    order=order,
+                    food=food,
+                    quantity=qty,
+                    price=food.price
+                )
+        request.session['cart'] = {}
+        return redirect('/menu/')
+    return redirect('/cart/')
+
+@login_required(login_url='/login/')
+def kitchenfn(request):
+    if request.user.username not in ['kitchen', 'admin']:
+        return redirect('/login/')
+    active_orders = Order.objects.exclude(status='Delivered').order_by('created_at')
+    context = {
+        'active_orders': active_orders,
+        'pending_count': Order.objects.filter(status='Pending').count(),
+        'preparing_count': Order.objects.filter(status='Preparing').count(),
+        'ready_count': Order.objects.filter(status='Ready').count(),
+    }
+    return render(request, 'kitchendash.html', context)
+
+@login_required(login_url='/login/')
+def updateorderstatusfn(request, id):
+    if request.user.username not in ['kitchen', 'admin']:
+        return redirect('/login/')
+    if request.method == 'POST':
+        order = Order.objects.get(id=id)
+        new_status = request.POST.get('status')
+        if new_status in ['Pending', 'Preparing', 'Ready', 'Delivered']:
+            order.status = new_status
+            order.save()
+            if new_status == 'Delivered' and order.table:
+                order.table.is_available = True
+                order.table.save()
+    return redirect('/kitchendash/')
+
+def logoutfn(request):
+    auth.logout(request)
+    return redirect('/login/')
+
+@login_required(login_url='/login/')
+def chatfn(request):
+    if request.method == 'POST':
+        a = request.POST.get('x', '').strip()
+        foods = Food.objects.all()
+        if foods.exists():
+            menu_lines = [
+                f"- {f.name} ({f.category}): ₹{f.price} - {f.description}"
+                for f in foods
+            ]
+            menu_text = "\n".join(menu_lines)
+        else:
+            menu_text = "No items currently on the menu."
+
+        system_prompt = (
+            "You are the friendly Menu Helper for Backers & Co. restaurant. "
+            "Answer the customer's question ONLY using the menu below. "
+            "If a dish is not on the menu, politely say it is not available. "
+            "Keep your reply short and helpful.\n\n"
+            f"MENU:\n{menu_text}"
+        )
+
+        api_key = os.environ.get('HF_API_KEY', '')
+        try:
+            client = InferenceClient(api_key=api_key)
+            r = client.chat_completion(
+                model='meta-llama/Llama-3.2-1B-Instruct:featherless-ai',
+                messages=[
+                    {'role': 'system', 'content': system_prompt},
+                    {'role': 'user', 'content': a},
+                ],
+                max_tokens=300,
+                stream=False,
+            )
+            y = r.choices[0].message.content
+        except Exception as e:
+            y = f"Sorry, I couldn't process your question right now ({e})."
+
+        return render(request, 'chatpage.html', {'q': a, 'x': y})
+    return render(request, 'chatpage.html')
+
+
+
+
+def registerfn(request):
+    if request.method=='POST':
+            f=request.POST['fname']
+            u=request.POST['uname']
+            e=request.POST['em']
+            p1=request.POST['psw1']
+            p2=request.POST['psw2']
+            if p1==p2:
+                if User.objects.filter(username=u).exists():
+                   return render(request,"register.html",{'er':'username alredy exist'})
+                elif User.objects.filter(email=e).exists():
+                   return render(request,"register.html",{'er':'email alredy exist'})
+                else:
+                    User.objects.create_user(username=u, first_name=f, email=e, password=p1)
+                    return redirect('/login/')
+            else:
+                return render(request,"register.html",{'er':'password not matching'})
+    else:
+        return render(request,'register.html')
+
+
+
+
+
+def loginfn(request):
+    if request.method == 'POST':
+        u = request.POST['uname']
+        p1 = request.POST['psw1']
+        user = auth.authenticate(request,username=u,password=p1)
+        if user is not None:
+            auth.login(request, user)
+
+            if user.username == 'admin':
+                return redirect('/admindash/')
+
+            elif user.username == 'kitchen':
+                return redirect('/kitchendash/')
+
+            else:
+                return redirect('/menu/')
+
+        else:
+            return render(request, 'login.html', {'er': 'Invalid username or password'})
+    return render(request, 'login.html')
+
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+# 

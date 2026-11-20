@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="refresh" content="30">
+    <title>Kitchen | Backers & Co.</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/css/bootstrap.min.css"
+        integrity="sha384-TX8t27EcRE3e/ihU7zmQxVncDAy5uIKz4rEkgIXeMed4M0jlfIDPvg6uqKI2xXr2" crossorigin="anonymous">
+
+    <style>
+        :root {
+            --brown: #3e2418;
+            --brown-light: #5c3826;
+            --accent: #c8873a;
+            --bg: #f7f3ee;
+            --text: #2d2a26;
+            --muted: #8a8178;
+            --border: #ece5dc;
+        }
+
+        body {
+            background-color: var(--bg);
+            font-family: Arial, sans-serif;
+            color: var(--text);
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--brown), var(--brown-light));
+            padding: 16px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .brand {
+            color: white;
+            font-size: 22px;
+            font-weight: 700;
+            margin: 0;
+            white-space: nowrap;
+        }
+
+        .brand span {
+            color: var(--accent);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px 24px;
+        }
+
+        .nav-links a {
+            color: #f1e6da;
+            font-size: 14px;
+            font-weight: 500;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: color 0.2s;
+        }
+
+        @media (max-width: 600px) {
+            .header {
+                padding: 12px 16px;
+            }
+
+            .brand {
+                font-size: 19px;
+            }
+
+            .nav-links {
+                gap: 8px 14px;
+            }
+
+            .nav-links a {
+                font-size: 13px;
+            }
+        }
+
+        .nav-links a:hover {
+            color: var(--accent);
+        }
+
+        .nav-links .logout-btn {
+            border: 1px solid var(--accent);
+            padding: 6px 16px;
+            border-radius: 20px;
+        }
+
+        .nav-links .logout-btn:hover {
+            background-color: var(--accent);
+            color: white;
+        }
+
+        .page {
+            max-width: 1200px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .page-title {
+            font-size: 26px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .page-sub {
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin: 10px 0 18px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 14px;
+            padding: 20px 24px;
+            border: 1px solid var(--border);
+            border-left: 5px solid var(--accent);
+            box-shadow: 0 4px 14px rgba(62, 36, 24, 0.05);
+            margin-bottom: 24px;
+        }
+
+        .stat-card.pending { border-left-color: #e0a800; }
+        .stat-card.preparing { border-left-color: #17a2b8; }
+        .stat-card.ready { border-left-color: #28a745; }
+
+        .stat-label {
+            color: var(--muted);
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-num {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--brown);
+        }
+
+        .ticket {
+            background: white;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            border-top: 5px solid var(--accent);
+            box-shadow: 0 4px 14px rgba(62, 36, 24, 0.06);
+            padding: 20px;
+            margin-bottom: 24px;
+            height: calc(100% - 24px);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .ticket.status-Pending { border-top-color: #e0a800; }
+        .ticket.status-Preparing { border-top-color: #17a2b8; }
+        .ticket.status-Ready { border-top-color: #28a745; }
+
+        .ticket-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .ticket-id {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--brown);
+        }
+
+        .ticket-meta {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.7;
+            padding-bottom: 12px;
+            border-bottom: 1px dashed var(--border);
+        }
+
+        .ticket-items {
+            list-style: none;
+            padding: 12px 0;
+            margin: 0;
+            flex-grow: 1;
+        }
+
+        .ticket-items li {
+            padding: 4px 0;
+            font-size: 15px;
+        }
+
+        .qty {
+            display: inline-block;
+            min-width: 30px;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .update-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .field {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .btn-main {
+            background-color: var(--brown);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 0 18px;
+            font-weight: 500;
+            transition: background 0.2s;
+        }
+
+        .btn-main:hover {
+            background-color: var(--accent);
+        }
+
+        .status {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-pill-Pending { background: #fff4d6; color: #a87700; }
+        .status-pill-Preparing { background: #dff1f8; color: #11799b; }
+        .status-pill-Ready { background: #e0f5e6; color: #23863f; }
+        .status-pill-Delivered { background: #ececec; color: #666; }
+
+        .empty-box {
+            background: white;
+            border-radius: 14px;
+            border: 1px dashed var(--border);
+            text-align: center;
+            color: var(--muted);
+            padding: 40px;
+            margin-bottom: 24px;
+        }
+
+        .panel {
+            background: white;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 14px rgba(62, 36, 24, 0.05);
+            overflow: hidden;
+        }
+
+        .data-table {
+            width: 100%;
+            margin: 0;
+        }
+
+        .data-table th {
+            background-color: #faf6f1;
+            color: var(--muted);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            font-weight: 600;
+            padding: 14px 20px;
+            border: none;
+        }
+
+        .data-table td {
+            padding: 14px 20px;
+            border-top: 1px solid var(--border);
+            font-size: 14px;
+            vertical-align: middle;
+        }
+
+        .empty {
+            text-align: center;
+            color: var(--muted);
+            padding: 30px !important;
+        }
+    </style>
+</head>
+
+<body>
+    <header class="header">
+        <h1 class="brand">Backers <span>&</span> Co.</h1>
+        <nav class="nav-links">
+            {% if request.user.username == 'admin' %}
+            <a href="/admindash/">Dashboard</a>
+            {% endif %}
+            <a href="/logout/" class="logout-btn">Logout</a>
+        </nav>
+    </header>
+
+    <main class="page">
+        <h2 class="page-title">Kitchen Board</h2>
+        <p class="page-sub">Live orders, oldest first. Update the status as each dish moves along.</p>
+
+        <div class="row">
+            <div class="col-md-4">
+                <div class="stat-card pending">
+                    <div class="stat-label">Pending</div>
+                    <div class="stat-num">{{ pending_count }}</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card preparing">
+                    <div class="stat-label">Preparing</div>
+                    <div class="stat-num">{{ preparing_count }}</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card ready">
+                    <div class="stat-label">Ready to Serve</div>
+                    <div class="stat-num">{{ ready_count }}</div>
+                </div>
+            </div>
+        </div>
+
+        <h3 class="section-title">Active Orders ({{ active_orders|length }})</h3>
+        <div class="row">
+            {% for order in active_orders %}
+            <div class="col-md-6 col-lg-4">
+                <div class="ticket status-{{ order.status }}">
+                    <div class="ticket-head">
+                        <span class="ticket-id">#{{ order.id }}</span>
+                        <span class="status status-pill-{{ order.status }}">{{ order.status }}</span>
+                    </div>
+                    <div class="ticket-meta">
+                        👤 {{ order.user.username }}<br>
+                        🪑 {% if order.table %}Table {{ order.table.table_number }}{% else %}Takeaway{% endif %}<br>
+                        🕒 {{ order.created_at|date:"H:i, d M" }}
+                    </div>
+                    <ul class="ticket-items">
+                        {% for item in order.items.all %}
+                        <li><span class="qty">{{ item.quantity }}×</span> {{ item.food.name }}</li>
+                        {% endfor %}
+                    </ul>
+                    <form method="post" action="/updateorderstatus/{{ order.id }}/" class="update-row">
+                        {% csrf_token %}
+                        <select name="status" class="form-control field">
+                            <option value="Pending" {% if order.status == 'Pending' %}selected{% endif %}>Pending</option>
+                            <option value="Preparing" {% if order.status == 'Preparing' %}selected{% endif %}>Preparing</option>
+                            <option value="Ready" {% if order.status == 'Ready' %}selected{% endif %}>Ready</option>
+                            <option value="Delivered" {% if order.status == 'Delivered' %}selected{% endif %}>Delivered</option>
+                        </select>
+                        <button type="submit" class="btn-main">Update</button>
+                    </form>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="empty-box">No active orders right now. Time for a coffee ☕</div>
+            </div>
+            {% endfor %}
+        </div>
+    </main>
+</body>
+
+</html>
