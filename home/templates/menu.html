@@ -113,6 +113,16 @@
             margin-left: 4px;
         }
 
+        .table-badge {
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid var(--accent);
+            color: #fff;
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
         .hero {
             background: linear-gradient(rgba(62, 36, 24, 0.75), rgba(62, 36, 24, 0.75)),
                 url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1600') center/cover;
@@ -322,15 +332,28 @@
     <header class="header">
         <h1 class="brand">Backers <span>&</span> Co.</h1>
         <nav class="nav-links">
+            {% if qr_table_number %}
+            <span class="table-badge">🪑 Table {{ qr_table_number }}</span>
+            {% endif %}
             <a href="/chat/">💬 Menu Helper</a>
             <a href="/cart/" class="cart-btn">🛒 Cart <span class="cart-count">{{ cart_count }}</span></a>
+            {% if request.user.is_authenticated %}
             <a href="/logout/">Logout</a>
+            {% else %}
+            <a href="/login/">Staff Login</a>
+            {% endif %}
         </nav>
     </header>
 
     <section class="hero">
         <h2 class="hero-title">Freshly Baked, Lovingly Served</h2>
-        <p class="hero-sub">Hi {{ request.user.first_name|default:request.user.username }}, explore our menu and order in a few taps.</p>
+        <p class="hero-sub">
+            {% if qr_table_number %}
+            Welcome to Table {{ qr_table_number }}! Add your favourite dishes to the cart and we'll serve them right to your table.
+            {% else %}
+            Explore our menu and place your order in a few taps — no login required.
+            {% endif %}
+        </p>
     </section>
 
     <main class="page">

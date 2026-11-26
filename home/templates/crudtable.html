@@ -263,6 +263,22 @@
             color: var(--muted);
             padding: 30px !important;
         }
+
+        .qr-img {
+            width: 85px;
+            height: 85px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 4px;
+            background: white;
+        }
+
+        .qr-link {
+            display: block;
+            font-size: 11px;
+            color: var(--accent);
+            margin-top: 4px;
+        }
     </style>
 </head>
 
@@ -319,6 +335,7 @@
                             <tr>
                                 <th>Table</th>
                                 <th>Capacity</th>
+                                <th>Table QR Code</th>
                                 <th>Status</th>
                                 <th>Actions</th>
                             </tr>
@@ -326,6 +343,14 @@
                             <tr>
                                 <td class="table-no">Table {{ t.table_number }}</td>
                                 <td>{{ t.capacity }} seats</td>
+                                <td>
+                                    <img class="qr-img"
+                                        src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data={{ request.scheme }}://{{ request.get_host }}/menu/?table={{ t.table_number }}"
+                                        alt="QR Table {{ t.table_number }}">
+                                    <a class="qr-link" href="/menu/?table={{ t.table_number }}" target="_blank">
+                                        /menu/?table={{ t.table_number }}
+                                    </a>
+                                </td>
                                 <td>
                                     {% if t.is_available %}
                                     <span class="status status-free">Available</span>
@@ -342,7 +367,7 @@
                             </tr>
                             {% empty %}
                             <tr>
-                                <td colspan="4" class="empty">No tables added yet.</td>
+                                <td colspan="5" class="empty">No tables added yet.</td>
                             </tr>
                             {% endfor %}
                         </table>

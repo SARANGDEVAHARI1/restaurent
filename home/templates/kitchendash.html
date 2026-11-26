@@ -341,7 +341,7 @@
                         <span class="status status-pill-{{ order.status }}">{{ order.status }}</span>
                     </div>
                     <div class="ticket-meta">
-                        👤 {{ order.user.username }}<br>
+                        👤 {% if order.user %}{{ order.user.username }}{% else %}{{ order.customer_name }}{% endif %}<br>
                         🪑 {% if order.table %}Table {{ order.table.table_number }}{% else %}Takeaway{% endif %}<br>
                         🕒 {{ order.created_at|date:"H:i, d M" }}
                     </div>

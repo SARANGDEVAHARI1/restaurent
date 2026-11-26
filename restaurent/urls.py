@@ -24,7 +24,7 @@ from home.views import *
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', loginfn),
+    path('', menufn),
     path('login/', loginfn),
     path('logout/', logoutfn),
     path('register/', registerfn),

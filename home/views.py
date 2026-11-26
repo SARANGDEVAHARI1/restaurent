@@ -24,11 +24,12 @@ def adminfn(request):
     daily_total = 0
     for order in recent_orders:
         order.total_amount = sum(item.price * item.quantity for item in order.items.all())
-        daily_total += order.total_amount
-    today_orders = Order.objects.filter(created_at__date=today_str)
+        if order.status == 'Delivered':
+            daily_total += order.total_amount
+    today_delivered_orders = Order.objects.filter(created_at__date=today_str, status='Delivered')
     today_revenue = sum(
         item.price * item.quantity
-        for o in today_orders
+        for o in today_delivered_orders
         for item in o.items.all()
     )
     context = {
@@ -163,8 +164,17 @@ def deletetablefn(request, id):
         })
     return redirect('/crudtable/')
 
-@login_required(login_url='/login/')
 def menufn(request):
+    if request.GET.get('clear_table') == '1':
+        request.session.pop('qr_table_id', None)
+        request.session.pop('qr_table_number', None)
+    qr_table_num = request.GET.get('table')
+    if qr_table_num:
+        qr_table = Table.objects.filter(table_number=qr_table_num).first()
+        if qr_table:
+            request.session['qr_table_id'] = qr_table.id
+            request.session['qr_table_number'] = qr_table.table_number
+
     category_filter = request.GET.get('category', '')
     if category_filter:
         foods = Food.objects.filter(category=category_filter)
@@ -173,16 +183,24 @@ def menufn(request):
     categories = Food.objects.values_list('category', flat=True).distinct()
     cart = request.session.get('cart', {})
     cart_count = sum(cart.values())
-    my_orders = Order.objects.filter(user=request.user).order_by('-created_at')[:5]
+
+    session_order_ids = request.session.get('my_order_ids', [])
+    if request.user.is_authenticated:
+        my_orders = Order.objects.filter(user=request.user).order_by('-created_at')[:5]
+    elif session_order_ids:
+        my_orders = Order.objects.filter(id__in=session_order_ids).order_by('-created_at')[:5]
+    else:
+        my_orders = []
+
     return render(request, 'menu.html', {
         'foods': foods,
         'categories': categories,
         'selected_category': category_filter,
         'cart_count': cart_count,
         'my_orders': my_orders,
+        'qr_table_number': request.session.get('qr_table_number'),
     })
 
-@login_required(login_url='/login/')
 def addtocartfn(request, id):
     cart = request.session.get('cart', {})
     food_id = str(id)
@@ -191,8 +209,17 @@ def addtocartfn(request, id):
     request.session['cart'] = cart
     return redirect('/menu/')
 
-@login_required(login_url='/login/')
 def cartfn(request):
+    if request.GET.get('clear_table') == '1':
+        request.session.pop('qr_table_id', None)
+        request.session.pop('qr_table_number', None)
+    qr_table_num = request.GET.get('table')
+    if qr_table_num:
+        qr_table = Table.objects.filter(table_number=qr_table_num).first()
+        if qr_table:
+            request.session['qr_table_id'] = qr_table.id
+            request.session['qr_table_number'] = qr_table.table_number
+
     cart = request.session.get('cart', {})
     cart_items = []
     total = 0
@@ -206,14 +233,16 @@ def cartfn(request):
                 'quantity': qty,
                 'subtotal': subtotal,
             })
+    qr_table_id = request.session.get('qr_table_id')
+    qr_table_obj = Table.objects.filter(id=qr_table_id).first() if qr_table_id else None
     tables = Table.objects.filter(is_available=True).order_by('table_number')
     return render(request, 'cartpage.html', {
         'cart_items': cart_items,
         'total': total,
         'tables': tables,
+        'qr_table': qr_table_obj,
     })
 
-@login_required(login_url='/login/')
 def updatecartfn(request, id):
     cart = request.session.get('cart', {})
     food_id = str(id)
@@ -230,20 +259,33 @@ def updatecartfn(request, id):
     request.session['cart'] = cart
     return redirect('/cart/')
 
-@login_required(login_url='/login/')
 def placeorderfn(request):
     if request.method == 'POST':
         cart = request.session.get('cart', {})
         if not cart:
             return redirect('/cart/')
-        table_id = request.POST.get('table_id')
+        table_id = request.POST.get('table_id') or request.session.get('qr_table_id')
         table = None
         if table_id:
-            table = Table.objects.filter(id=table_id, is_available=True).first()
+            table = Table.objects.filter(id=table_id).first()
             if table:
                 table.is_available = False
                 table.save()
-        order = Order.objects.create(user=request.user, table=table, status='Pending')
+        customer_name = request.POST.get('customer_name', '').strip()
+        if not customer_name:
+            if request.user.is_authenticated:
+                customer_name = request.user.first_name or request.user.username
+            elif table:
+                customer_name = f"Table {table.table_number} Guest"
+            else:
+                customer_name = "Walk-in Guest"
+        order_user = request.user if request.user.is_authenticated else None
+        order = Order.objects.create(
+            user=order_user,
+            customer_name=customer_name,
+            table=table,
+            status='Pending'
+        )
         for food_id, qty in cart.items():
             food = Food.objects.filter(id=int(food_id)).first()
             if food:
@@ -253,6 +295,9 @@ def placeorderfn(request):
                     quantity=qty,
                     price=food.price
                 )
+        my_order_ids = request.session.get('my_order_ids', [])
+        my_order_ids.append(order.id)
+        request.session['my_order_ids'] = my_order_ids[-10:]
         request.session['cart'] = {}
         return redirect('/menu/')
     return redirect('/cart/')
@@ -351,7 +396,6 @@ def smart_menu_reply(question, foods):
     return "Here is what we currently have on the Backers & Co. menu:\n" + "\n".join(lines)
 
 
-@login_required(login_url='/login/')
 def chatfn(request):
     if request.method == 'POST':
         a = request.POST.get('x', '').strip()

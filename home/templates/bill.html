@@ -260,7 +260,7 @@
         </div>
         <div class="meta-row">
             <span class="meta-label">Customer</span>
-            <span class="meta-val">{{ order.user.first_name|default:order.user.username }}</span>
+            <span class="meta-val">{% if order.user %}{{ order.user.first_name|default:order.user.username }}{% else %}{{ order.customer_name }}{% endif %}</span>
         </div>
         <div class="meta-row">
             <span class="meta-label">Dining</span>

@@ -339,9 +339,9 @@
             <div class="col-md-3">
                 <div class="stat-card">
                     <div class="stat-icon">💰</div>
-                    <div class="stat-label">Today's Revenue</div>
+                    <div class="stat-label">Today's Revenue (Delivered)</div>
                     <div class="stat-num">₹{{ today_revenue }}</div>
-                    <a href="/admindash/" class="stat-link">Today's orders →</a>
+                    <a href="/admindash/" class="stat-link">Completed orders →</a>
                 </div>
             </div>
         </div>
@@ -350,7 +350,7 @@
             <div class="panel-head">
                 <span>Orders for {{ selected_date }} ({{ recent_orders|length }})</span>
                 <form method="get" action="/admindash/" class="date-form">
-                    <span class="daily-revenue">Day Total: ₹{{ daily_total }}</span>
+                    <span class="daily-revenue">Delivered Revenue: ₹{{ daily_total }}</span>
                     <input type="date" name="date" value="{{ selected_date }}" class="date-input">
                     <button type="submit" class="date-btn">Filter</button>
                     {% if selected_date != today_str %}
@@ -373,7 +373,7 @@
                     {% for order in recent_orders %}
                     <tr>
                         <td class="order-id">#{{ order.id }}</td>
-                        <td>{{ order.user.username }}</td>
+                        <td>{% if order.user %}{{ order.user.username }}{% else %}{{ order.customer_name }}{% endif %}</td>
                         <td>{% if order.table %}Table {{ order.table.table_number }}{% else %}Takeaway{% endif %}</td>
                         <td>
                             {% for item in order.items.all %}
