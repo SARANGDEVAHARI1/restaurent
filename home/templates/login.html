@@ -4,98 +4,206 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Staff Login | Backers & Co.</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/css/bootstrap.min.css"
         integrity="sha384-TX8t27EcRE3e/ihU7zmQxVncDAy5uIKz4rEkgIXeMed4M0jlfIDPvg6uqKI2xXr2" crossorigin="anonymous">
 
     <style>
+        :root {
+            --brown: #3e2418;
+            --brown-light: #5c3826;
+            --accent: #c8873a;
+            --bg: #f7f3ee;
+            --text: #2d2a26;
+            --muted: #8a8178;
+            --border: #ece5dc;
+        }
+
         body {
-        background-color: #f5f0e8;
-        font-family: Arial, sans-serif;
-    }
+            background-color: var(--bg);
+            font-family: Arial, sans-serif;
+            color: var(--text);
+        }
 
-    .navig {
-        background-color: #4a2c20;
-        color: white;
-        padding: 15px;
-    }
+        .header {
+            background: linear-gradient(135deg, var(--brown), var(--brown-light));
+            padding: 16px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+        }
 
-    .restoname {
-        margin: 0;
-    }
+        .brand {
+            color: white;
+            font-size: 22px;
+            font-weight: 700;
+            margin: 0;
+            white-space: nowrap;
+        }
 
-    .card {
-        width: 90%;
-        max-width: 400px;
-        margin: 80px auto;
-        padding: 25px;
-        border-radius: 10px;
-    }
+        .brand span {
+            color: var(--accent);
+        }
 
-    .top {
-        text-align: center;
-    }
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 12px 20px;
+        }
 
-    .comp {
-        color: #8b4513;
-    }
+        .nav-links a {
+            color: #f1e6da;
+            font-size: 14px;
+            font-weight: 500;
+            text-decoration: none;
+            white-space: nowrap;
+        }
 
-    .head {
-        font-size: 20px;
-    }
+        .nav-links a:hover {
+            color: var(--accent);
+        }
 
-    .regi label {
-        margin-top: 10px;
-    }
+        @media (max-width: 600px) {
+            .header {
+                padding: 12px 16px;
+            }
 
-    .regi .form-control {
-        margin-bottom: 10px;
-        border-radius: 5px;
-    }
+            .brand {
+                font-size: 19px;
+            }
+        }
 
-    .regi .btn-primary {
-        background-color: #8b4513;
-        border: none;
-    }
-        
+        .login-card {
+            background: white;
+            width: 90%;
+            max-width: 400px;
+            margin: 70px auto;
+            padding: 32px 28px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 16px rgba(62, 36, 24, 0.08);
+        }
+
+        .top {
+            text-align: center;
+            margin-bottom: 22px;
+        }
+
+        .comp {
+            color: var(--brown);
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .comp span {
+            color: var(--accent);
+        }
+
+        .head {
+            color: var(--muted);
+            font-size: 14px;
+            margin: 0;
+        }
+
+        .form-label {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        .field {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 14px;
+            margin-bottom: 16px;
+            height: auto;
+        }
+
+        .field:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(200, 135, 58, 0.15);
+        }
+
+        .btn-main {
+            background-color: var(--brown);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 11px;
+            width: 100%;
+            font-weight: 600;
+            font-size: 14px;
+            margin-top: 6px;
+            transition: background 0.2s;
+        }
+
+        .btn-main:hover {
+            background-color: var(--accent);
+        }
+
+        .alert-box {
+            background: #fdecea;
+            color: #b42318;
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-size: 13px;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 18px;
+            font-size: 13px;
+            color: var(--muted);
+            text-decoration: none;
+        }
+
+        .back-link:hover {
+            color: var(--brown);
+            text-decoration: none;
+        }
     </style>
 </head>
 
 <body>
-    <nav class="navig">
-        <h1 class="restoname">Backers & Co.</h1>
-    </nav>
+    <header class="header">
+        <h1 class="brand">Backers <span>&</span> Co.</h1>
+        <nav class="nav-links">
+            <a href="/menu/">← Back to Menu</a>
+        </nav>
+    </header>
 
-
-
-    <div class="card">
+    <div class="login-card">
         <div class="top">
-            <h1 class="comp">Backers & Co.</h1>
-            <h2 class="head">Staff Login</h2>
+            <h1 class="comp">Backers <span>&</span> Co.</h1>
+            <p class="head">Staff Portal — Admin & Kitchen Login</p>
         </div>
 
         {% if er %}
-        <div class="alert alert-danger regi" role="alert">
-            {{er}}
-        </div>
+        <div class="alert-box">{{ er }}</div>
         {% endif %}
 
-        <form action="/login/" class="regi" method="post">
+        <form action="/login/" method="post">
             {% csrf_token %}
-           
-            <label>Username</label>
-            <input class="form-control" type="text" placeholder="Enter your Username" name="uname">
-        
-            <label for="password">Password</label>
-            <input class="form-control" type="password" placeholder="Enter your password" name="psw1">
-            
-            <input class="form-control btn-primary" type="submit" value="Login">
+            <label class="form-label">Username</label>
+            <input class="form-control field" type="text" placeholder="Enter your username" name="uname" required>
+
+            <label class="form-label">Password</label>
+            <input class="form-control field" type="password" placeholder="Enter your password" name="psw1" required>
+
+            <button class="btn-main" type="submit">Sign In</button>
         </form>
 
-        <p>Don't have an account? <a href="/register/">Sign up</a></p>
-
+        <a href="/menu/" class="back-link">← Return to Customer Menu</a>
     </div>
-
 </body>
 
 </html>

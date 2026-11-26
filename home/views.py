@@ -1,7 +1,7 @@
 
 import os
 import re
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from .models import *
 from django.contrib.auth.models import User, auth
 from django.contrib.auth.decorators import login_required
@@ -47,7 +47,7 @@ def adminfn(request):
 def billfn(request, id):
     if request.user.username != 'admin':
         return redirect('/login/')
-    order = Order.objects.get(id=id)
+    order = get_object_or_404(Order, id=id)
     bill_items = []
     grand_total = 0
     for item in order.items.all():
@@ -90,7 +90,7 @@ def crudfoodfn(request):
 def editfoodfn(request, id):
     if request.user.username != 'admin':
         return redirect('/login/')
-    food = Food.objects.get(id=id)
+    food = get_object_or_404(Food, id=id)
     if request.method == 'POST':
         food.name = request.POST['name']
         food.description = request.POST.get('description', '')
@@ -144,7 +144,7 @@ def crudtablefn(request):
 def toggletablefn(request, id):
     if request.user.username != 'admin':
         return redirect('/login/')
-    table = Table.objects.get(id=id)
+    table = get_object_or_404(Table, id=id)
     table.is_available = not table.is_available
     table.save()
     return redirect('/crudtable/')
@@ -184,9 +184,7 @@ def menufn(request):
     cart_count = sum(cart.values())
 
     session_order_ids = request.session.get('my_order_ids', [])
-    if request.user.is_authenticated:
-        my_orders = Order.objects.filter(user=request.user).order_by('-created_at')[:5]
-    elif session_order_ids:
+    if session_order_ids:
         my_orders = Order.objects.filter(id__in=session_order_ids).order_by('-created_at')[:5]
     else:
         my_orders = []
@@ -203,7 +201,11 @@ def menufn(request):
 def addtocartfn(request, id):
     cart = request.session.get('cart', {})
     food_id = str(id)
-    qty = int(request.POST.get('quantity', 1)) if request.method == 'POST' else 1
+    try:
+        qty = int(request.POST.get('quantity', 1)) if request.method == 'POST' else 1
+    except (ValueError, TypeError):
+        qty = 1
+    qty = max(1, min(qty, 50))
     cart[food_id] = cart.get(food_id, 0) + qty
     request.session['cart'] = cart
     return redirect('/menu/')
@@ -272,15 +274,12 @@ def placeorderfn(request):
                 table.save()
         customer_name = request.POST.get('customer_name', '').strip()
         if not customer_name:
-            if request.user.is_authenticated:
-                customer_name = request.user.first_name or request.user.username
-            elif table:
+            if table:
                 customer_name = f"Table {table.table_number} Guest"
             else:
                 customer_name = "Walk-in Guest"
-        order_user = request.user if request.user.is_authenticated else None
         order = Order.objects.create(
-            user=order_user,
+            user=None,
             customer_name=customer_name,
             table=table,
             status='Pending'
@@ -319,14 +318,16 @@ def updateorderstatusfn(request, id):
     if request.user.username not in ['kitchen', 'admin']:
         return redirect('/login/')
     if request.method == 'POST':
-        order = Order.objects.get(id=id)
+        order = get_object_or_404(Order, id=id)
         new_status = request.POST.get('status')
         if new_status in ['Pending', 'Preparing', 'Ready', 'Delivered']:
             order.status = new_status
             order.save()
             if new_status == 'Delivered' and order.table:
-                order.table.is_available = True
-                order.table.save()
+                has_other_active = Order.objects.filter(table=order.table).exclude(status='Delivered').exists()
+                if not has_other_active:
+                    order.table.is_available = True
+                    order.table.save()
     return redirect('/kitchendash/')
 
 def logoutfn(request):
@@ -441,24 +442,25 @@ def chatfn(request):
 
 
 def registerfn(request):
-    if request.method=='POST':
-            f=request.POST['fname']
-            u=request.POST['uname']
-            e=request.POST['em']
-            p1=request.POST['psw1']
-            p2=request.POST['psw2']
-            if p1==p2:
-                if User.objects.filter(username=u).exists():
-                   return render(request,"register.html",{'er':'username alredy exist'})
-                elif User.objects.filter(email=e).exists():
-                   return render(request,"register.html",{'er':'email alredy exist'})
-                else:
-                    User.objects.create_user(username=u, first_name=f, email=e, password=p1)
-                    return redirect('/login/')
+    if not request.user.is_authenticated or request.user.username != 'admin':
+        return redirect('/login/')
+    if request.method == 'POST':
+        f = request.POST['fname']
+        u = request.POST['uname']
+        e = request.POST['em']
+        p1 = request.POST['psw1']
+        p2 = request.POST['psw2']
+        if p1 == p2:
+            if User.objects.filter(username=u).exists():
+                return render(request, "register.html", {'er': 'username already exists'})
+            elif User.objects.filter(email=e).exists():
+                return render(request, "register.html", {'er': 'email already exists'})
             else:
-                return render(request,"register.html",{'er':'password not matching'})
-    else:
-        return render(request,'register.html')
+                User.objects.create_user(username=u, first_name=f, email=e, password=p1)
+                return redirect('/login/')
+        else:
+            return render(request, "register.html", {'er': 'password not matching'})
+    return render(request, 'register.html')
 
 
 
