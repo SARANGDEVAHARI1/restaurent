@@ -16,8 +16,8 @@ def adminfn(request):
         return redirect('/login/')
     total_foods = Food.objects.count()
     total_tables = Table.objects.count()
-    active_orders = Order.objects.exclude(status='Delivered').count()
     today_str = str(timezone.localdate())
+    active_orders = Order.objects.filter(created_at__date=today_str).exclude(status='Delivered').count()
     selected_date = request.GET.get('date') or today_str
     recent_orders = Order.objects.filter(created_at__date=selected_date).order_by('-created_at')
     daily_total = 0
@@ -278,10 +278,13 @@ def placeorderfn(request):
                 customer_name = f"Table {table.table_number} Guest"
             else:
                 customer_name = "Walk-in Guest"
+        today_date = timezone.localdate()
+        today_count = Order.objects.filter(created_at__date=today_date).count()
         order = Order.objects.create(
             user=None,
             customer_name=customer_name,
             table=table,
+            daily_number=today_count + 1,
             status='Pending'
         )
         for food_id, qty in cart.items():
@@ -304,12 +307,14 @@ def placeorderfn(request):
 def kitchenfn(request):
     if request.user.username not in ['kitchen', 'admin']:
         return redirect('/login/')
-    active_orders = Order.objects.exclude(status='Delivered').order_by('created_at')
+    today_date = timezone.localdate()
+    today_orders = Order.objects.filter(created_at__date=today_date)
+    active_orders = today_orders.exclude(status='Delivered').order_by('created_at')
     context = {
         'active_orders': active_orders,
-        'pending_count': Order.objects.filter(status='Pending').count(),
-        'preparing_count': Order.objects.filter(status='Preparing').count(),
-        'ready_count': Order.objects.filter(status='Ready').count(),
+        'pending_count': today_orders.filter(status='Pending').count(),
+        'preparing_count': today_orders.filter(status='Preparing').count(),
+        'ready_count': today_orders.filter(status='Ready').count(),
     }
     return render(request, 'kitchendash.html', context)
 

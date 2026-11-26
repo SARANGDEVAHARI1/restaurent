@@ -33,12 +33,13 @@ class Order(models.Model):
     user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
     customer_name = models.CharField(max_length=100, default='Guest')
     table = models.ForeignKey(Table, on_delete=models.PROTECT, null=True, blank=True)
+    daily_number = models.PositiveIntegerField(default=1)
     status = models.CharField(max_length=20, choices=STATUS, default='Pending')
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
         who = self.user.username if self.user else self.customer_name
-        return f"Order #{self.id} by {who}"
+        return f"Order #{self.daily_number} by {who}"
 
 
 class OrderItem(models.Model):

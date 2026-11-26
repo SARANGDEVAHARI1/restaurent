@@ -168,7 +168,6 @@
             border: 1px solid var(--border);
             border-radius: 8px;
             overflow: hidden;
-            margin: 0 12px;
         }
 
         .stepper a {
@@ -188,23 +187,49 @@
             font-weight: 600;
         }
 
+        .cart-controls {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-left: auto;
+        }
+
+        .cart-price-remove {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
         .item-total {
             font-weight: 700;
             color: var(--brown);
-            min-width: 90px;
+            min-width: 75px;
             text-align: right;
         }
 
         .remove-link {
             color: #b42318;
-            font-size: 20px;
-            margin-left: 18px;
+            font-size: 22px;
+            line-height: 1;
             text-decoration: none;
         }
 
         .remove-link:hover {
             color: #7a1710;
             text-decoration: none;
+        }
+
+        @media (max-width: 600px) {
+            .cart-item {
+                padding: 16px;
+            }
+
+            .cart-controls {
+                width: 100%;
+                justify-content: space-between;
+                margin-left: 0;
+                padding-top: 6px;
+            }
         }
 
         .summary {
@@ -346,13 +371,17 @@
                             <div class="item-name">{{ item.food.name }}</div>
                             <div class="item-meta">{{ item.food.category }} · ₹{{ item.food.price }} each</div>
                         </div>
-                        <div class="stepper">
-                            <a href="/updatecart/{{ item.food.id }}/?action=dec">−</a>
-                            <span>{{ item.quantity }}</span>
-                            <a href="/updatecart/{{ item.food.id }}/?action=inc">+</a>
+                        <div class="cart-controls">
+                            <div class="stepper">
+                                <a href="/updatecart/{{ item.food.id }}/?action=dec">−</a>
+                                <span>{{ item.quantity }}</span>
+                                <a href="/updatecart/{{ item.food.id }}/?action=inc">+</a>
+                            </div>
+                            <div class="cart-price-remove">
+                                <div class="item-total">₹{{ item.subtotal }}</div>
+                                <a href="/updatecart/{{ item.food.id }}/?action=remove" class="remove-link" title="Remove">×</a>
+                            </div>
                         </div>
-                        <div class="item-total">₹{{ item.subtotal }}</div>
-                        <a href="/updatecart/{{ item.food.id }}/?action=remove" class="remove-link" title="Remove">×</a>
                     </div>
                     {% endfor %}
                 </section>
