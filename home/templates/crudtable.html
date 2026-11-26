@@ -272,13 +272,6 @@
             padding: 4px;
             background: white;
         }
-
-        .qr-link {
-            display: block;
-            font-size: 11px;
-            color: var(--accent);
-            margin-top: 4px;
-        }
     </style>
 </head>
 
@@ -347,9 +340,6 @@
                                     <img class="qr-img"
                                         src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data={{ request.scheme }}://{{ request.get_host }}/menu/?table={{ t.table_number }}"
                                         alt="QR Table {{ t.table_number }}">
-                                    <a class="qr-link" href="/menu/?table={{ t.table_number }}" target="_blank">
-                                        /menu/?table={{ t.table_number }}
-                                    </a>
                                 </td>
                                 <td>
                                     {% if t.is_available %}

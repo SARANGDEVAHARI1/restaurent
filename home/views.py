@@ -1,10 +1,9 @@
 
 import os
 import re
-from django.http import HttpResponse
-from django.shortcuts import render,redirect
+from django.shortcuts import render, redirect
 from .models import *
-from django.contrib.auth.models import User,auth
+from django.contrib.auth.models import User, auth
 from django.contrib.auth.decorators import login_required
 from django.db.models import ProtectedError
 from django.utils import timezone
@@ -485,45 +484,3 @@ def loginfn(request):
         else:
             return render(request, 'login.html', {'er': 'Invalid username or password'})
     return render(request, 'login.html')
-
-
-    
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-# 

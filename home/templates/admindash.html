@@ -127,6 +127,9 @@
             border: 1px solid var(--border);
             box-shadow: 0 4px 14px rgba(62, 36, 24, 0.05);
             margin-bottom: 24px;
+            height: calc(100% - 24px);
+            display: flex;
+            flex-direction: column;
             transition: transform 0.2s, box-shadow 0.2s;
         }
 
@@ -339,9 +342,8 @@
             <div class="col-md-3">
                 <div class="stat-card">
                     <div class="stat-icon">💰</div>
-                    <div class="stat-label">Today's Revenue (Delivered)</div>
+                    <div class="stat-label">Today's Revenue</div>
                     <div class="stat-num">₹{{ today_revenue }}</div>
-                    <a href="/admindash/" class="stat-link">Completed orders →</a>
                 </div>
             </div>
         </div>

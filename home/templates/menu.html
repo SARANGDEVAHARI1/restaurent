@@ -325,6 +325,46 @@
         .status-Preparing { background: #dff1f8; color: #11799b; }
         .status-Ready { background: #e0f5e6; color: #23863f; }
         .status-Delivered { background: #ececec; color: #666; }
+
+        .footer {
+            background-color: var(--brown);
+            color: #d6c5b3;
+            padding: 28px 20px;
+            margin-top: 60px;
+            font-size: 13px;
+        }
+
+        .footer-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .footer-brand {
+            color: white;
+            font-weight: 700;
+            font-size: 15px;
+        }
+
+        .footer-brand span {
+            color: var(--accent);
+        }
+
+        .footer-links a {
+            color: #9e8a78;
+            text-decoration: none;
+            font-size: 12px;
+            margin-left: 16px;
+            transition: color 0.2s;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent);
+        }
     </style>
 </head>
 
@@ -337,11 +377,6 @@
             {% endif %}
             <a href="/chat/">💬 Menu Helper</a>
             <a href="/cart/" class="cart-btn">🛒 Cart <span class="cart-count">{{ cart_count }}</span></a>
-            {% if request.user.is_authenticated %}
-            <a href="/logout/">Logout</a>
-            {% else %}
-            <a href="/login/">Staff Login</a>
-            {% endif %}
         </nav>
     </header>
 
@@ -423,6 +458,23 @@
         </section>
         {% endif %}
     </main>
+
+    <footer class="footer">
+        <div class="footer-inner">
+            <div>
+                <span class="footer-brand">Backers <span>&</span> Co.</span>
+                <span> · Freshly Baked, Lovingly Served</span>
+            </div>
+            <div class="footer-links">
+                <span>© 2026 Backers & Co.</span>
+                {% if request.user.is_authenticated %}
+                <a href="/logout/">Staff Logout</a>
+                {% else %}
+                <a href="/login/">Staff Portal</a>
+                {% endif %}
+            </div>
+        </div>
+    </footer>
 </body>
 
 </html>
