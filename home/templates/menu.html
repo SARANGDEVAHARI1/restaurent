@@ -386,7 +386,7 @@
             {% if qr_table_number %}
             Welcome to Table {{ qr_table_number }}! Add your favourite dishes to the cart and we'll serve them right to your table.
             {% else %}
-            Explore our menu and place your order in a few taps — no login required.
+            Explore our menu and place your order in a few taps 
             {% endif %}
         </p>
     </section>
@@ -466,11 +466,11 @@
                 <span> · Freshly Baked, Lovingly Served</span>
             </div>
             <div class="footer-links">
-                <span>© 2026 Backers & Co.</span>
+                <span> 2026 Backers & Co.</span>
                 {% if request.user.is_authenticated %}
                 <a href="/logout/">Staff Logout</a>
                 {% else %}
-                <a href="/login/">Staff Portal</a>
+                <a href="/login/">Staff Login</a>
                 {% endif %}
             </div>
         </div>
